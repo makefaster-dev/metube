@@ -16,6 +16,50 @@
 </head>
 <body>
   <app-root></app-root>
+  <!-- Static splash shell: painted from the inlined critical CSS as soon as the
+       document arrives, long before the JS bundle downloads and bootstraps, so
+       users on slow connections see the page skeleton immediately instead of a
+       blank screen. It overlays the app and fades out (rather than being
+       removed) the moment Angular renders into app-root. -->
+  <div id="boot-shell" aria-hidden="true">
+    <style>
+      #boot-shell {
+        position: absolute;
+        inset: 0;
+        z-index: 2000;
+        background: var(--bs-body-bg);
+        pointer-events: none;
+        transition: opacity 0.15s ease;
+      }
+      app-root:not(:empty) ~ #boot-shell {
+        opacity: 0;
+      }
+      #boot-shell .boot-shell-header {
+        font-size: 1.8rem;
+        font-weight: 300;
+        background: var(--bs-secondary-bg);
+        padding: 0.5rem 0.75rem;
+        margin-top: 3.5rem;
+      }
+    </style>
+    <nav class="navbar navbar-expand-md navbar-dark">
+      <div class="container-fluid">
+        <a class="navbar-brand d-flex align-items-center" href="#">
+          <img src="assets/icons/android-chrome-192x192.png" alt="MeTube Logo" height="32" width="32" class="me-2">
+          MeTube
+        </a>
+      </div>
+    </nav>
+    <main class="container-fluid">
+      <div class="my-3">
+        <input type="text" class="form-control form-control-lg"
+          placeholder="Enter video, channel, or playlist URL" aria-label="Video URL" disabled>
+      </div>
+      <div class="boot-shell-header">Downloading</div>
+      <div class="boot-shell-header">Completed</div>
+      <div class="boot-shell-header">Subscriptions</div>
+    </main>
+  </div>
   <noscript>Please enable JavaScript to continue using this application.</noscript>
 </body>
 </html>

@@ -1270,6 +1270,12 @@ def get_custom_dirs():
 @routes.get(config.URL_PREFIX)
 async def index(request):
     response = web.FileResponse(os.path.join(config.BASE_DIR, 'ui/dist/metube/browser/index.html'))
+    # A short explicit freshness window: repeat visits within it skip the
+    # revalidation round trip entirely, and after it the ETag still turns the
+    # reload into a 304. Without this the browser falls back to heuristic
+    # caching, which is unpredictable. Five minutes only delays a UI upgrade
+    # by that long, since all other assets are content-hashed.
+    response.headers['Cache-Control'] = 'max-age=300'
     if 'metube_theme' not in request.cookies:
         response.set_cookie('metube_theme', config.DEFAULT_THEME)
     return response
